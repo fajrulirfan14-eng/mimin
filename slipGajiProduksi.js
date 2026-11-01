@@ -15,29 +15,58 @@ let slipGajiProdSelectedRole = null;
 let slipGajiProdPendapatanTotal = 0;
 let slipGajiProdPendapatanDetail = {};
 let slipGajiProdTotalPendapatanNilai = 0;
+let slipGajiProdBonusAdminPersen = 0; // persen bonus efisiensi admin, dipakai hitung ulang saat Gaji Pokok diedit
 
-/* ── PERSENTASE BARANG MATI (mandiri, gak sentuh state global Rekap Produksi) ── */
+/* ── PERSENTASE BARANG MATI (rumus sama persis dengan loadPersenBarangMatiSo di stockopname.js,
+      tapi ikut rekapProdBulan/rekapProdTahun) ── */
 async function hitungPersentaseBarangMatiSlip() {
-  const stockAgg   = await loadStockOpnameAggregates();
-  const laporanAgg = await loadLaporanAdminAggregates();
   const varianList = await loadRekapProdVarianList();
+  if (!varianList.length) return null;
 
-  const totalInput = varianList.reduce((a, v) => a + (Number(stockAgg["Input"]?.[v]) || 0), 0);
+  const stockAgg = {};
+  Object.keys(REKAP_PROD_FIELD_MAP).forEach(jenis => { stockAgg[jenis] = {}; });
+  const filteredStock = await getStockOpnameBulanCached(rekapProdBulan, rekapProdTahun);
+  filteredStock.forEach(record => {
+    const data = record.data || {};
+    Object.entries(REKAP_PROD_FIELD_MAP).forEach(([jenis, field]) => {
+      Object.entries(data[field] || {}).forEach(([varian, nilai]) => {
+        stockAgg[jenis][varian] = (stockAgg[jenis][varian] || 0) + Number(nilai || 0);
+      });
+    });
+  });
 
-  const totalRugi = varianList.reduce((a, v) => {
-    const fee          = Number(laporanAgg["Fee"]?.[v])          || 0;
-    const reject       = Number(stockAgg["Reject"]?.[v])         || 0;
-    const promosi      = Number(stockAgg["Promosi"]?.[v])        || 0;
-    const barangHilang = Number(stockAgg["Barang Hilang"]?.[v])  || 0;
-    return a + fee + reject + promosi + barangHilang;
-  }, 0);
+  const laporanAgg = {};
+  Object.keys(REKAP_PROD_LAPORAN_FIELD_MAP).forEach(jenis => { laporanAgg[jenis] = {}; });
+  const filteredLaporan = await getLaporanAdminBulanCached(rekapProdBulan, rekapProdTahun);
+  filteredLaporan.forEach(record => {
+    Object.values(record.data || {}).forEach(uidData => {
+      Object.entries(REKAP_PROD_LAPORAN_FIELD_MAP).forEach(([jenis, path]) => {
+        Object.entries(getNestedField(uidData, path) || {}).forEach(([varian, nilai]) => {
+          laporanAgg[jenis][varian] = (laporanAgg[jenis][varian] || 0) + Number(nilai || 0);
+        });
+      });
+    });
+  });
 
-  return totalInput > 0 ? (totalRugi / totalInput) * 100 : 0;
+  let totalInput = 0, totalRugi = 0;
+  varianList.forEach(v => {
+    totalInput += Number(stockAgg["Input"]?.[v]) || 0;
+    totalRugi  += (Number(laporanAgg["Fee"]?.[v])         || 0)
+                + (Number(stockAgg["Reject"]?.[v])        || 0)
+                + (Number(stockAgg["Promosi"]?.[v])       || 0)
+                + (Number(stockAgg["Barang Hilang"]?.[v]) || 0);
+  });
+
+  // null = belum ada data Input (bonus 0). Dibulatkan biar sama dengan angka di halaman Stock Opname/Rekap.
+  return totalInput > 0 ? Math.round((totalRugi / totalInput) * 100) : null;
 }
 function hitungBonusEfisiensiDariRules(bonusAdminRules, persentaseRugi) {
-  for (const rule of (bonusAdminRules || [])) {
+  if (persentaseRugi === null || persentaseRugi === undefined) return 0;
+  const rulesUrut = [...(bonusAdminRules || [])]
+    .sort((a, b) => (Number(a.target) || 0) - (Number(b.target) || 0));
+  for (const rule of rulesUrut) {
     const target = Number(rule.target) || 0;
-    if (persentaseRugi < target) {
+    if (persentaseRugi <= target) {
       return Number(rule.bonus) || 0; // dalam persen
     }
   }
@@ -308,6 +337,7 @@ async function pilihKurirSlipGajiProd(uid, nama, role) {
   slipGajiProdData = JSON.parse(JSON.stringify(SLIP_GAJI_PROD_TEMPLATE));
   document.getElementById("slipGajiProdCatatan").value = "";
   slipGajiProdPendapatanTotal = 0;
+  slipGajiProdBonusAdminPersen = 0;
 
   const kasbonPerUser = await loadKasbonProduksiPerUser();
   const idxKasbon = slipGajiProdData.potongan.findIndex(i => i.key === "kasbon");
@@ -382,6 +412,7 @@ async function pilihKurirSlipGajiProd(uid, nama, role) {
       const kantorCabangBonus = await getKantorCabangCached();
       const bonusPercent     = hitungBonusEfisiensiDariRules(kantorCabangBonus?.bonusAdmin, persentaseRugi);
       const nominalBonus     = Math.round(gajiPokokValue * (bonusPercent / 100));
+      slipGajiProdBonusAdminPersen = bonusPercent;
 
       slipGajiProdData.bonus.push({
         key: "bonusEfisiensiProduksi",
@@ -406,8 +437,8 @@ window.testBonusEfisiensi = async function(persentaseTest, gajiPokokTest = 30000
 
   rules.forEach((rule, i) => {
     const target = Number(rule.target) || 0;
-    const cocok  = persentaseTest < target;
-    console.log(`   Rule[${i}]: target=${target}%, bonus=${rule.bonus}% → ${persentaseTest} < ${target} = ${cocok ? "✅ COCOK" : "❌ tidak cocok"}`);
+    const cocok  = persentaseTest <= target;
+    console.log(`   Rule[${i}]: target=${target}%, bonus=${rule.bonus}% → ${persentaseTest} <= ${target} = ${cocok ? "✅ COCOK" : "❌ tidak cocok"}`);
   });
 
   const bonusPercent = hitungBonusEfisiensiDariRules(rules, persentaseTest);
@@ -498,7 +529,15 @@ function renderSlipGajiProdPendapatanManual() {
       inp.value = angka ? Number(angka).toLocaleString("id-ID") : "";
       slipGajiProdData.pendapatan[idx].pembayaran = Number(angka) || 0;
       slipGajiProdPendapatanTotal = slipGajiProdData.pendapatan.reduce((a, v) => a + (Number(v.pembayaran) || 0), 0);
-      hitungTotalPenerimaanProd();
+
+      // bonus efisiensi admin = persen × Gaji Pokok, ikut berubah kalau Gaji Pokok diedit
+      const bonusItem = slipGajiProdData.bonus.find(b => b.key === "bonusEfisiensiProduksi");
+      if (bonusItem) {
+        bonusItem.pembayaran = Math.round(slipGajiProdPendapatanTotal * (slipGajiProdBonusAdminPersen / 100));
+        renderSlipGajiProdItems();
+      } else {
+        hitungTotalPenerimaanProd();
+      }
     });
   });
 }
