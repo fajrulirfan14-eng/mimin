@@ -26,7 +26,7 @@
   padding: 11px 13px;
   background: var(--bg-card); border: 1px solid var(--border-card);
   border-radius: 14px; cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
 }
 .lap-kurir-item:hover { box-shadow: 0 2px 10px var(--shadow-sm); transform: translateY(-1px); }
 .lap-kurir-item.active {
@@ -43,7 +43,7 @@
 .lap-kurir-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .lap-kurir-info { flex: 1; min-width: 0; }
 .lap-kurir-nama { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lap-kurir-role { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: capitalize; }
+.lap-kurir-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; text-transform: capitalize; }
 .lap-kurir-arrow { color: var(--text-muted); font-size: 12px; }
 .lap-empty-msg { font-size: 13px; color: var(--text-muted); padding: 20px 0; text-align: center; }
 
@@ -106,7 +106,7 @@
   font-size: 15px; font-weight: 700; color: #fff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.lap-detail-role { font-size: 11px; color: rgba(255,255,255,0.7); margin-top: 2px; text-transform: capitalize; }
+.lap-detail-role { font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 2px; text-transform: capitalize; }
 .lap-detail-date-input {
   height: 34px; padding: 0 10px;
   border: 1px solid rgba(255,255,255,0.3); border-radius: 10px;
@@ -139,7 +139,7 @@
 }
 .lap-report-card:hover { box-shadow: 0 2px 12px var(--shadow-sm); }
 .lap-report-card-title {
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   text-transform: uppercase; letter-spacing: .05em;
   margin-bottom: 8px;
 }
@@ -184,9 +184,9 @@
   padding-top: 6px; border-top: 1px solid var(--border-card);
   margin-top: 2px;
 }
-.lap-jumlah-label { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.lap-jumlah-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 .lap-jumlah-val   { font-size: 13px; font-weight: 800; color: var(--brand-primary); }
-.lap-jumlah-arrow { font-size: 11px; color: var(--brand-mid); }
+.lap-jumlah-arrow { font-size: 12px; color: var(--brand-mid); }
 
 /* ── INFO TARGET ROWS ── */
 .lap-info-row {
@@ -194,7 +194,7 @@
   padding: 4px 0; border-bottom: 1px solid var(--border-card);
 }
 .lap-info-row:last-child { border-bottom: none; }
-.lap-info-key { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+.lap-info-key { font-size: 12px; color: var(--text-muted); font-weight: 500; }
 .lap-info-val { font-size: 12px; font-weight: 700; color: var(--text-primary); }
 
 /* ── KEUANGAN CARD ── */
@@ -205,7 +205,7 @@
   background: var(--bg-page); border: 1px solid var(--border-card);
   border-radius: 10px; padding: 10px 12px;
 }
-.lap-keuangan-label { font-size: 10px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+.lap-keuangan-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
 .lap-keuangan-val   { font-size: 14px; font-weight: 800; color: var(--text-primary); }
 .lap-keuangan-item.omset   .lap-keuangan-val { color: var(--brand-primary); }
 .lap-keuangan-item.bonus   .lap-keuangan-val { color: #3a9a62; }
@@ -232,7 +232,7 @@
   animation: lapKeuSlideUp .18s ease-out;
 }
 .lap-keu-insentif-note {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   color: var(--danger); margin-top: 4px;
   display: flex; align-items: center; gap: 4px;
 }
@@ -317,7 +317,7 @@
 .lap-keu-save:hover { opacity: .88; }
 .lap-keu-save:disabled { opacity: .5; cursor: not-allowed; }
 .lap-keu-section-title {
-  font-size: 10px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   color: var(--text-muted); text-transform: uppercase;
   letter-spacing: .05em;
 }
@@ -337,7 +337,7 @@
 .lap-report-card.disable .lap-varian-key  { color: #d05050; }
 .lap-report-card.disable .lap-varian-val  { color: #d05050; }
 .lap-keu-omset-ref {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   color: var(--text-muted); margin-top: 4px;
   transition: color .2s;
 }
@@ -345,7 +345,7 @@
 .lap-keu-omset-ref.nomatch { color: var(--danger); }
 
 .lap-info-frozen {
-  font-size: 10px; font-weight: 600;
+  font-size: 11px; font-weight: 600;
   color: var(--brand-primary); margin-top: 6px;
   display: none; align-items: center; gap: 4px;
   padding: 4px 8px; border-radius: 6px;
@@ -354,7 +354,7 @@
 .lap-info-frozen.show { display: flex; }
 
 .lap-keu-frozen {
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   color: var(--brand-primary); margin-bottom: 10px;
   display: none; align-items: center; gap: 6px;
   padding: 8px 12px; border-radius: 8px;
@@ -380,7 +380,7 @@
   color: var(--text-primary); margin-bottom: 4px;
 }
 .lap-frozen-desc {
-  font-size: 11px; color: var(--text-muted); margin-bottom: 16px;
+  font-size: 12px; color: var(--text-muted); margin-bottom: 16px;
 }
 .lap-frozen-data {
   background: var(--bg-hover); border-radius: 10px;

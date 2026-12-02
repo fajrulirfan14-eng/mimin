@@ -111,7 +111,7 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 2px 0 4px;
 }
 .notif-histori-meta {
-  display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);
+  display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted);
 }
 .notif-histori-dibaca { font-weight: 600; color: var(--brand-primary); }
 
@@ -126,7 +126,7 @@
   width: 20px; height: 20px; border-radius: 50%;
   border: 2px solid var(--border-card); flex-shrink: 0;
   display: none; align-items: center; justify-content: center;
-  color: #fff; font-size: 11px; margin-right: 2px;
+  color: #fff; font-size: 12px; margin-right: 2px;
 }
 .notif-sheet-body.select-mode .notif-histori-check { display: flex; }
 .notif-histori-card.selected .notif-histori-check {

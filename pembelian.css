@@ -98,7 +98,7 @@
   cursor: pointer;
 }
 .pembelian-select-btn i {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   transition: transform var(--transition-fast);
 }
@@ -314,7 +314,7 @@
   cursor: pointer;
 }
 .pembelian-select-btn i {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   transition: transform var(--transition-fast);
 }
@@ -602,7 +602,7 @@
   border-color: rgba(220, 38, 38, 0.2);
 }
 .pembelian-riwayat-diterima-badge {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 20px;

@@ -165,6 +165,7 @@ function renderUsersList() {
 
   function showRandomTooltip() {
     if (!bubbles.length) return;
+    if (document.hidden || !document.getElementById("view-home")?.classList.contains("active")) return;
     tooltipTarget = bubbles[Math.floor(Math.random() * bubbles.length)];
     tooltipEl.textContent = TOOLTIP_MESSAGES[Math.floor(Math.random() * TOOLTIP_MESSAGES.length)];
     tooltipEl.classList.add("show");
@@ -230,7 +231,20 @@ function renderUsersList() {
 
   const BASE_SPEED = 0.8, TURN_RATE = 0.15, REPEL_RADIUS = 90, REPEL_STRENGTH = 7, IMPULSE_FRICTION = 0.93;
 
+  let _skipFrame = 0;
   function step() {
+    // PERF: berhenti kalau user lagi di halaman lain / tab disembunyikan.
+    // Loop dilanjutkan lagi lewat window.onViewChanged('home').
+    const homeView = document.getElementById("view-home");
+    if (document.hidden || !homeView || !homeView.classList.contains("active")) {
+      window._homeBubbleRaf = null;
+      return;
+    }
+    // PERF: HP kentang (mode lite) jalan 30fps aja
+    if (window.__lite && (_skipFrame++ & 1)) {
+      window._homeBubbleRaf = requestAnimationFrame(step);
+      return;
+    }
     const { width, height } = rect();
 
     // resize canvas kalau ukuran container berubah (misal rotate HP)
@@ -293,8 +307,26 @@ function renderUsersList() {
 
     window._homeBubbleRaf = requestAnimationFrame(step);
   }
+  window._homeBubbleStep = step;
   step();
 }
+
+// PERF: lanjutkan animasi bubble saat balik ke Home / tab aktif lagi
+function resumeHomeBubbles() {
+  const homeView = document.getElementById("view-home");
+  if (!homeView || !homeView.classList.contains("active")) return;
+  if (window._homeBubbleRaf || !window._homeBubbleStep) return;
+  window._homeBubbleRaf = requestAnimationFrame(window._homeBubbleStep);
+}
+window.onViewChanged = (function(prev) {
+  return function(viewName) {
+    prev?.(viewName);
+    if (viewName === "home") resumeHomeBubbles();
+  };
+})(window.onViewChanged);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) resumeHomeBubbles();
+});
 
 function esc(str) {
   return String(str)

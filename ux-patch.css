@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════
+   ux-patch.css — perbaikan UI/UX, responsif & performa
+   Dimuat PALING AKHIR (di dalam app.bundle.css) supaya menimpa aturan lama.
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 1. SMOOTH: transisi antar halaman ── */
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+.view.active { animation: viewIn .22s ease-out backwards; }
+
+/* tap lebih responsif (tanpa delay 300ms / zoom dobel-tap) */
+button, a, input, select, textarea, label, [role="button"],
+.nav-item, .bottom-nav-item, .topbar-btn { touch-action: manipulation; }
+
+/* cegah pull-to-refresh Chrome Android yang bikin reload tak sengaja */
+.view, .view-scroll { overscroll-behavior: contain; }
+
+/* ── 2. TEKS BISA DI-COPY (nominal, nama, no HP) ──
+   Sebelumnya semua elemen user-select:none. Di HP tetap none supaya
+   long-press drag kartu customer jalan; sel tabel & input tetap bisa dipilih. */
+input, textarea, select, td, th, pre, code, .selectable {
+  -webkit-user-select: text; user-select: text;
+}
+@media (hover: hover) and (pointer: fine) {
+  body * { -webkit-user-select: text; user-select: text; }
+  body button, body .nav-item, body .bottom-nav-item, body .hamburger,
+  body .topbar-btn, body [role="button"], body .sidebar *, body .bottom-nav * {
+    -webkit-user-select: none; user-select: none;
+  }
+}
+
+/* ── 3. AKSESIBILITAS ── */
+:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+.sidebar :focus-visible, .bottom-nav :focus-visible, .topbar :focus-visible { outline-color: #fff; }
+/* kontras teks redup (sebelumnya ±2.5:1 → sekarang ±5:1) — hanya tema terang */
+:root:not([data-theme="dark"]) {
+  --text-muted: #7a6247;
+  --text-secondary: #6f5c47;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view.active, .bg-logo, .sk, .home-bubble { animation: none !important; }
+  * { scroll-behavior: auto !important; }
+}
+
+/* ── 4. MODE LITE (HP/PC spek rendah, otomatis via perf.js) ── */
+.lite *, .lite *::before, .lite *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.lite .view.active { animation: none; }
+.lite .sk { animation: none; opacity: .6; }
+.lite .bg-logo { display: none; }
+.lite .main-inner { border-radius: 12px; }
+
+/* shimmer skeleton: pulse opacity (lebih ringan dari geser background) */
+@keyframes skPulse { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+.sk { animation: skPulse 1.4s ease-in-out infinite; background-size: auto; }
+
+/* ── 5. TOMBOL KECIL → area sentuh ≥ 40px (layar sentuh saja) ── */
+@media (pointer: coarse) {
+.akun-tambah-close,
+.assetprod-detail-back-btn,
+.assetprod-penyusutan-btn,
+.assets-extra-remove-btn,
+.auditprod-detail-back-btn,
+.cabang-map-close,
+.cust-add-close,
+.cust-back-btn,
+.cust-card-map-btn,
+.cust-card-restore-btn,
+.cust-card-trash-btn,
+.cust-reload-btn,
+.dsm-analisa-item-catatan-btn,
+.dsm-info-close,
+.ekuitas-sheet-close,
+.lap-detail-back-btn,
+.lap-tabel-action-btn,
+.map-rolling-close-btn,
+.notif-sheet-close,
+.pembelianprod-detail-back-btn,
+.peng-item-remove-btn,
+.peta-locate-btn,
+.pp-back-btn,
+.pp-search-toggle-btn,
+.rekapprod-detail-back-btn,
+.rincianprod-detail-back-btn,
+.slipgajiprod-detail-back-btn {
+    min-width: 40px; min-height: 40px;
+  }
+}
+/* input di iOS: 16px supaya layar tidak auto-zoom saat fokus */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea { font-size: 16px; }
+}
+
+/* ── 6. RESPONSIF ── */
+/* tablet / layar sedang: panel kiri jangan menelan layar */
+@media (min-width: 769px) and (max-width: 1100px) {
+  :root { --sidebar-width: 224px; }
+  .akun-panel-left { width: clamp(300px, 38vw, 480px); }
+  .assetprod-aside-col { width: clamp(280px, 34vw, 400px); }
+}
+/* HP umum (≤ 480px) */
+@media (max-width: 480px) {
+  .topbar { padding: 0 12px; }
+  .topbar-left { gap: 10px; }
+  .topbar-title { font-size: 15px; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-right { gap: 6px; }
+  .view-scroll { padding: 12px; padding-bottom: 88px; }
+  .main-inner { border-radius: 16px 16px 0 0; }
+  .toast { max-width: calc(100vw - 24px); white-space: normal; text-align: center; }
+}
+/* HP kecil (≤ 360px) */
+@media (max-width: 360px) {
+  .topbar { padding: 0 10px; }
+  .topbar-title { font-size: 14px; max-width: 40vw; }
+  .view-scroll { padding: 10px; padding-bottom: 84px; }
+  .bottom-nav { padding: 0 2px; }
+  .bottom-nav-item span { font-size: 10px; }
+}
+/* HP landscape (tinggi pendek) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .bottom-nav { height: 52px; }
+  .view-scroll { padding-bottom: 68px; }
+}
+/* tabel DSM: kolom nama ikut menempel saat geser horizontal di HP */
+@media (max-width: 768px) {
+  .dsm-table th:nth-child(2), .dsm-table td:nth-child(2) {
+    position: sticky; left: 0; z-index: 3; text-align: left;
+  }
+  :where(.dsm-table td:nth-child(2)) { background-color: var(--bg-card); }
+  img { max-width: 100%; }
+}
+
+/* ── 7. PAGINATION LIST CUSTOMER ── */
+.cust-load-more {
+  padding: 14px; margin: 4px 0 8px; text-align: center;
+  font-size: 12px; font-weight: 600; color: var(--brand-primary);
+  cursor: pointer; border-radius: 12px; border: 1px dashed var(--border-card);
+  grid-column: 1 / -1;
+}
+.cust-load-more:hover { background: var(--brand-pale); }
+
+/* ── 8. CUSTOMER: rapi di HP ── */
+@media (pointer: coarse) {
+  .cust-card-del-btn, .cust-card-map-btn, .cust-card-restore-btn, .cust-card-trash-btn {
+    min-width: 40px; min-height: 40px;   /* semua tombol aksi kartu seragam */
+  }
+}
+.cust-card-sub {                          /* alamat panjang maksimal 2 baris */
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (max-width: 480px) {
+  .cust-hari-chips { gap: 4px; }
+  .cust-hari-chip { flex: 1 1 0; min-width: 0; padding: 7px 0; text-align: center; font-size: 12px; }
+}
+@media (max-width: 480px) {
+  .cust-edit-photo { max-width: 240px; }        /* foto tidak menelan 1 layar penuh */
+  .cust-add-photo  { max-width: 260px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .cust-edit-photo, .cust-add-photo { max-width: 200px; }
+}

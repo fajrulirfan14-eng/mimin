@@ -599,7 +599,12 @@ async function renderRekapDistribusiGrid() {
 let rekapDistChartInstance = null;
 function renderRekapDistChart(data) {
   const canvas = document.getElementById("rekapDistChart");
-  if (!canvas || !window.Chart) return;
+  if (!canvas) return;
+  if (!window.Chart) {
+    // PERF: Chart.js dimuat lazy, baru saat grafik dibutuhkan
+    window.loadChartJs().then(() => renderRekapDistChart(data)).catch(() => {});
+    return;
+  }
 
   if (rekapDistChartInstance) rekapDistChartInstance.destroy();
 

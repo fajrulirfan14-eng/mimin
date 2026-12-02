@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#b3874f">
-<link rel="icon" type="image/png" sizes="32x32" href="ikon_32.png">
-<link rel="icon" type="image/png" sizes="48x48" href="ikon_48.png">
-<link rel="icon" type="image/png" sizes="512x512" href="ikon_512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icon_32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="icon_48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon_512.png">
 <!-- Apple Touch Icon -->
-<link rel="apple-touch-icon" sizes="192x192" href="ikon_192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon_192.png">
 <link rel="manifest" href="manifest.json">
+<script src="perf.js"></script>
 <title>Login Marketing | Teh Tarik Nusantara</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -37,12 +38,5 @@
   <div class="footer fade-item">© 2026 Teh Tarik Nusantara</div>
 </div>
 <script type="module" src="login.js"></script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
-    });
-  }
-</script>
 </body>
 </html>

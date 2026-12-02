@@ -25,7 +25,7 @@
 .peng-summary-card[data-kategori="kasbon"] { --peng-accent: #8a5a44; }
 
 .peng-kasbon-kpi-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary, #7a6a5a);
   line-height: 1.4;
 }
@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary, #7a6a5a);
   font-weight: 600;
 }
@@ -140,7 +140,7 @@
   white-space: nowrap;
 }
 
-.peng-filter-btn i { font-size: 10px; color: var(--text-secondary, #7a6a5a); }
+.peng-filter-btn i { font-size: 11px; color: var(--text-secondary, #7a6a5a); }
 
 .peng-filter-dropdown {
   position: absolute;
@@ -231,7 +231,7 @@
 }
 
 .peng-badge-jenis {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   padding: 2px 8px;
   border-radius: 20px;
@@ -324,7 +324,7 @@
 .peng-form-group { display: flex; flex-direction: column; gap: 6px; }
 
 .peng-form-label {
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
   color: var(--text-secondary, #7a6a5a);
 }
 
@@ -462,7 +462,7 @@
   background: rgba(229,57,53,0.1);
   color: #e53935;
   display: flex; align-items: center; justify-content: center;
-  cursor: pointer; font-size: 11px;
+  cursor: pointer; font-size: 12px;
 }
 
 .peng-add-item-btn {
@@ -491,7 +491,7 @@
 }
 
 .peng-kasbon-existing-title {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .3px;
@@ -640,7 +640,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   margin-top: 3px;
 }
@@ -741,7 +741,7 @@
   font-weight: 700;
   color: var(--text-secondary, #7a6a5a);
   cursor: pointer;
-  transition: all .15s;
+  transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s, transform .15s, opacity .15s;
 }
 
 .peng-periode-tab.active {
@@ -889,7 +889,7 @@
 }
 
 .peng-form-select i {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary, #7a6a5a);
 }
 

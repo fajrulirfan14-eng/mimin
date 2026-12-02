@@ -279,7 +279,7 @@ th.dsm-rk-omset    { background:#2d6b2d; }
   padding: 7px 14px; border: 1px solid var(--border-card);
   background: var(--bg-card); border-radius: 20px;
   font-size: 12px; font-weight: 600; color: var(--text-secondary);
-  cursor: pointer; white-space: nowrap; transition: all .15s;
+  cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s, border-color .15s, box-shadow .15s, transform .15s, opacity .15s;
 }
 .dsm-analisa-chip:hover {
   border-color: var(--brand-mid); color: var(--brand-primary); background: var(--brand-pale);

@@ -35,7 +35,7 @@
   display: flex; flex-direction: column; gap: 6px;
 }
 .sk-card { min-height: 80px; }
-.stat-card-label { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.stat-card-label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
 .stat-card-value { font-size: 28px; font-weight: 800; color: var(--text-primary); line-height: 1; }
 .stat-card-icon {
   width: 36px; height: 36px; border-radius: 10px;
@@ -93,7 +93,7 @@
   color: #fff;
   padding: 5px 10px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   opacity: 0;
@@ -129,9 +129,9 @@
 .home-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .home-user-info { flex: 1; min-width: 0; }
 .home-user-nama { font-size: 13px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.home-user-role { font-size: 11px; color: var(--text-muted); margin-top: 2px; text-transform: capitalize; }
+.home-user-role { font-size: 12px; color: var(--text-muted); margin-top: 2px; text-transform: capitalize; }
 .home-user-badge {
-  font-size: 10px; font-weight: 700; padding: 3px 10px;
+  font-size: 11px; font-weight: 700; padding: 3px 10px;
   border-radius: 99px; flex-shrink: 0;
 }
 .badge-kurir   { background: var(--info-bg);    color: var(--info); }

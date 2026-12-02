@@ -35,7 +35,7 @@
   background: var(--brand-primary);
   border-radius: 50%;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -96,7 +96,7 @@
   margin-bottom: 12px;
 }
 .profil-form-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-muted);
   margin-bottom: 6px;

@@ -339,12 +339,10 @@ async function eksekusiDragRolling(customer, targetUser, hari) {
       { merge: true }
     );
     // hapus card dari list
-    const card = document.querySelector(`#custDetailList .cust-card[data-id="${custId}"]`);
-    if (card) card.remove();
+    const remaining = custRemoveCard(custId);
 
     // update badge
     updateMarketingBadge(targetUser.uid, targetUser.role);
-    const remaining = document.querySelectorAll("#custDetailList .cust-card").length;
     updateHariBadge(custActiveHari, remaining);
 
     // update cache RAM peta rolling — biar popup "Pindah ke" berikutnya akurat tanpa query ulang
@@ -786,13 +784,10 @@ function renderHistoryList(data) {
     return;
   }
 
-  list.innerHTML = data.map(c => {
+  const cardHTML = c => {
     const nama       = c.namaCustomer || "Tanpa Nama";
     const inisial    = nama.trim().charAt(0).toUpperCase();
     const pemilikNama = (window.usersCache||[]).find(u => u.uid === c.pemilik)?.nama || "-";
-    const nonAktifAt  = c.nonAktifAt?.seconds
-      ? new Date(c.nonAktifAt.seconds * 1000).toLocaleDateString("id-ID", { day:"numeric", month:"short", year:"numeric" })
-      : "-";
     const hasLokasi = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
     return `
       <div class="cust-card cust-history-card" data-id="${esc(c.id)}">
@@ -808,12 +803,12 @@ function renderHistoryList(data) {
           <i class="fa-solid fa-chevron-right cust-card-arrow"></i>
         </div>
       </div>`;
-  }).join("");
+  };
 
-  list.querySelectorAll(".cust-history-card").forEach(card => {
+  const bindCards = cards => cards.forEach(card => {
     card.addEventListener("click", e => {
       if (e.target.closest(".cust-card-map-btn")) return;
-      list.querySelectorAll(".cust-history-card").forEach(c => c.classList.remove("active"));
+      list.querySelectorAll(".cust-history-card.active").forEach(c => c.classList.remove("active"));
       card.classList.add("active");
       const id = card.dataset.id;
       const c  = data.find(x => x.id === id);
@@ -835,19 +830,17 @@ function renderHistoryList(data) {
         if (backBtn) backBtn.style.display = "flex";
       }
     });
-  });
-
-  list.querySelectorAll(".cust-card-map-btn").forEach(btn => {
-    btn.addEventListener("click", e => {
+    card.querySelector(".cust-card-map-btn")?.addEventListener("click", e => {
       e.stopPropagation();
-      const id = btn.dataset.id;
-      const c  = data.find(x => x.id === id);
+      const c = data.find(x => x.id === card.dataset.id);
       if (!c) return;
       const lat = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
       const lng = c.lokasiCustomer?.longitude || c.lokasiCustomer?._long;
       if (lat && lng) window.openPetaGlobal({ id: c.id, lat, lng });
     });
   });
+
+  custPagedList(list, data, cardHTML, bindCards);
 }
 async function loadHistoryCustomer(user) {
   const empty   = document.getElementById("custRightEmpty");
@@ -887,7 +880,7 @@ async function loadHistoryCustomer(user) {
         historyList.innerHTML = `<div class="dh-ringkasan-empty">Tidak ada history customer</div>`;
         return;
       }
-      historyList.innerHTML = data.map(c => {
+      const cardHTML = c => {
         const nama    = c.namaCustomer || "Tanpa Nama";
         const inisial = nama.trim().charAt(0).toUpperCase();
         const hasLokasi = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
@@ -908,32 +901,27 @@ async function loadHistoryCustomer(user) {
               <i class="fa-solid fa-chevron-right cust-card-arrow"></i>
             </div>
           </div>`;
-      }).join("");
-
-      // klik card buka detail
-      historyList.querySelectorAll(".cust-card").forEach(card => {
+      };
+      const bindCards = cards => cards.forEach(card => {
+        // klik card buka detail
         card.addEventListener("click", e => {
           if (e.target.closest(".cust-card-map-btn")) return;
-          historyList.querySelectorAll(".cust-card").forEach(c => c.classList.remove("active"));
+          historyList.querySelectorAll(".cust-card.active").forEach(c => c.classList.remove("active"));
           card.classList.add("active");
-          const id = card.dataset.id;
-          const c  = data.find(x => x.id === id);
+          const c = data.find(x => x.id === card.dataset.id);
           if (c) openHistoryDetail(c);
         });
-      });
-
-      // map btn
-      historyList.querySelectorAll(".cust-card-map-btn").forEach(btn => {
-        btn.addEventListener("click", e => {
+        // map btn
+        card.querySelector(".cust-card-map-btn")?.addEventListener("click", e => {
           e.stopPropagation();
-          const id = btn.dataset.id;
-          const c  = data.find(x => x.id === id);
+          const c = data.find(x => x.id === card.dataset.id);
           if (!c) return;
           const lat = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
           const lng = c.lokasiCustomer?.longitude || c.lokasiCustomer?._long;
           if (lat && lng) window.openPetaGlobal({ id: c.id, lat, lng });
         });
       });
+      custPagedList(historyList, data, cardHTML, bindCards);
     }
 
     renderHistoryList(customers);
@@ -1188,22 +1176,26 @@ async function loadNonAktifCustomer(user, role) {
         updateBulkBar();
         return;
       }
-      nonAktifList.innerHTML = `<div class="cust-nonaktif-list">${data.map(c => {
-      const nama    = c.namaCustomer || "Tanpa Nama";
-      const inisial = nama.trim().charAt(0).toUpperCase();
-      const avatar  = c.foto ? `<img src="${esc(c.foto)}" alt="${esc(nama)}">` : inisial;
-      const hasLokasi = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
-      const isChecked = selectedIds.has(c.id);
-      return `
-        <div class="cust-card ${editMode ? "cust-card-editmode" : ""} ${isChecked ? "active" : ""}" data-id="${esc(c.id)}">
-          ${editMode
+      const em = editMode;   // ambil status mode saat render
+      nonAktifList.innerHTML = `<div class="cust-nonaktif-list"></div>`;
+      const wrap = nonAktifList.firstElementChild;
+
+      const cardHTML = c => {
+        const nama    = c.namaCustomer || "Tanpa Nama";
+        const inisial = nama.trim().charAt(0).toUpperCase();
+        const avatar  = c.foto ? `<img src="${esc(c.foto)}" alt="${esc(nama)}" loading="lazy" decoding="async">` : inisial;
+        const hasLokasi = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
+        const isChecked = selectedIds.has(c.id);
+        return `
+        <div class="cust-card ${em ? "cust-card-editmode" : ""} ${isChecked ? "active" : ""}" data-id="${esc(c.id)}">
+          ${em
             ? `<label class="cust-checkbox-wrap cust-card-checkbox"><input type="checkbox" class="cust-nonaktif-checkbox" data-id="${esc(c.id)}" ${isChecked ? "checked" : ""}></label>`
             : `<div class="cust-card-avatar">${avatar}</div>`}
           <div class="cust-card-info">
             <div class="cust-card-nama">${esc(nama)}</div>
             <div class="cust-card-sub">${esc(c.alamatCustomer || "-")} · ${esc(c.hari || "-")}</div>
           </div>
-          ${editMode ? "" : `
+          ${em ? "" : `
           <div class="cust-card-actions">
             <button class="cust-card-restore-btn" data-id="${esc(c.id)}" data-role="${role}" title="Aktifkan Kembali">
               <i class="fa-solid fa-rotate-left"></i>
@@ -1216,46 +1208,35 @@ async function loadNonAktifCustomer(user, role) {
             </button>` : ""}
           </div>`}
         </div>`;
-      }).join("")}</div>`;
+      };
 
-      if (editMode) {
-        nonAktifList.querySelectorAll(".cust-card-editmode").forEach(cardEl => {
-          cardEl.addEventListener("click", () => {
-            const id = cardEl.dataset.id;
-            if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
-            renderNonAktifList(data);
-          });
-        });
-      } else {
-        nonAktifList.querySelectorAll(".cust-card-restore-btn").forEach(btn => {
-          btn.addEventListener("click", e => {
+      const bindCards = cards => {
+        if (em) {
+          custBindEditToggle(cards, selectedIds, updateBulkBar);
+          return;
+        }
+        cards.forEach(cardEl => {
+          cardEl.querySelector(".cust-card-restore-btn")?.addEventListener("click", e => {
             e.stopPropagation();
-            const id     = btn.dataset.id;
-            const cardEl = btn.closest(".cust-card");
-            konfirmasiRestore(id, role, user.uid, cardEl);
+            konfirmasiRestore(e.currentTarget.dataset.id, role, user.uid, cardEl);
           });
-        });
-        nonAktifList.querySelectorAll(".cust-card-trash-btn").forEach(btn => {
-          btn.addEventListener("click", async e => {
+          cardEl.querySelector(".cust-card-trash-btn")?.addEventListener("click", e => {
             e.stopPropagation();
-            const id    = btn.dataset.id;
-            const role2 = btn.dataset.role;
-            const uid   = btn.dataset.uid;
-            konfirmasiHapusPermanen(id, role2, uid, btn.closest(".cust-card"));
+            const btn = e.currentTarget;
+            konfirmasiHapusPermanen(btn.dataset.id, btn.dataset.role, btn.dataset.uid, cardEl);
           });
-        });
-        nonAktifList.querySelectorAll(".cust-card-map-btn").forEach(btn => {
-          btn.addEventListener("click", e => {
+          cardEl.querySelector(".cust-card-map-btn")?.addEventListener("click", e => {
             e.stopPropagation();
-            const id = btn.dataset.id;
-            const c  = data.find(x => x.id === id);
+            const c = data.find(x => x.id === cardEl.dataset.id);
             if (!c) return;
             const lat = c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat;
             const lng = c.lokasiCustomer?.longitude || c.lokasiCustomer?._long;
             if (lat && lng) window.openPetaGlobal({ id: c.id, lat, lng });
           });
         });
-      }
+      };
+
+      custPagedList(wrap, data, cardHTML, bindCards);
       updateBulkBar();
     } // end renderNonAktifList
 
@@ -1980,8 +1961,10 @@ function showCustDetail(title, user = null, menu = null) {
     const newInput = searchInput.cloneNode(true);
     searchInput.parentNode.replaceChild(newInput, searchInput);
     newInput.addEventListener("input", e => {
-      if (clearBtn) clearBtn.style.display = e.target.value ? "flex" : "none";
-      filterCustList(e.target.value);
+      const val = e.target.value;
+      if (clearBtn) clearBtn.style.display = val ? "flex" : "none";
+      clearTimeout(_custSearchTimer);                   // debounce: tunggu user berhenti ngetik
+      _custSearchTimer = setTimeout(() => filterCustList(val), 150);
     });
   }
   if (clearBtn) {
@@ -1991,6 +1974,7 @@ function showCustDetail(title, user = null, menu = null) {
       const inp = document.getElementById("custSearchInput");
       if (inp) inp.value = "";
       newClear.style.display = "none";
+      clearTimeout(_custSearchTimer);
       filterCustList("");
     });
   }
@@ -2189,19 +2173,20 @@ function updateHariBadge(hari, count) {
   }
 }
 
-function renderCustCards(customers = []) {
-  const list = document.getElementById("custDetailList");
-  if (!list) return;
+// ── PAGINATION LIST CUSTOMER ──
+// Render 30 kartu dulu; sisanya muncul otomatis saat scroll mendekati bawah
+// (IntersectionObserver) atau saat "Tampilkan lebih banyak" ditekan.
+const CUST_PAGE_SIZE = 30;
 
-  list.innerHTML = customers.map(c => {
-    const nama    = c.namaCustomer || c.nama || c.namaToko || "Tanpa Nama";
-    const inisial = nama.trim().charAt(0).toUpperCase();
-    const avatar  = c.foto
-      ? `<img src="${esc(c.foto)}" alt="${esc(nama)}">`
-      : inisial;
-    const hasLokasi = (c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat) && 
-                      (c.lokasiCustomer?.longitude || c.lokasiCustomer?._long);
-    return `
+function custCardHTML(c) {
+  const nama    = c.namaCustomer || c.nama || c.namaToko || "Tanpa Nama";
+  const inisial = nama.trim().charAt(0).toUpperCase();
+  const avatar  = c.foto
+    ? `<img src="${esc(c.foto)}" alt="${esc(nama)}" loading="lazy" decoding="async">`
+    : inisial;
+  const hasLokasi = (c.lokasiCustomer?.latitude || c.lokasiCustomer?._lat) &&
+                    (c.lokasiCustomer?.longitude || c.lokasiCustomer?._long);
+  return `
       <div class="cust-card" data-id="${esc(c.id)}">
         <div class="cust-card-avatar">${avatar}</div>
         <div class="cust-card-info">
@@ -2218,73 +2203,215 @@ function renderCustCards(customers = []) {
           <i class="fa-solid fa-chevron-right cust-card-arrow"></i>
         </div>
       </div>`;
-  }).join("");
+}
 
-  window._custCurrentList = customers;
+let _custSearchTimer = null;
+function custNamaOf(c) { return c.namaCustomer || c.nama || c.namaToko || "Tanpa Nama"; }
 
-  list.querySelectorAll(".cust-card").forEach(card => {
-    card.addEventListener("click", e => {
-      if (e.target.closest(".cust-card-map-btn")) return;
-      if (e.target.closest(".cust-card-del-btn")) return;
-      list.querySelectorAll(".cust-card").forEach(c => c.classList.remove("active"));
-      card.classList.add("active");
-      const id       = card.dataset.id;
-      const customer = customers.find(c => c.id === id);
-      if (!customer) return;
+function custGetState(list) {
+  if (!list._custState) list._custState = { customers: [], source: [], rendered: 0, query: "", io: null };
+  return list._custState;
+}
 
-      const mapWrap = document.getElementById("mapRollingWrap");
-      if (mapWrap) {
-        // mode rolling aktif — jangan buka detail, cukup aktifkan popup pin-nya (tanpa pan/zoom)
-        if (window.innerWidth <= 768) {
-          document.getElementById("custRightPanel")?.classList.add("show");
-          const backBtn = document.getElementById("topbarBackBtn");
-          if (backBtn) backBtn.style.display = "flex";
-          setTimeout(() => window.rollingMap?.invalidateSize(), 150);
-        }
-        const marker = (window._rollingAllMarkers || []).find(m => m._petaId === id);
-        if (marker) marker.openPopup();
-        return;
-      }
+// jumlah customer pada hari aktif (semua, bukan cuma yang sudah ter-render)
+function custCount() {
+  const st = document.getElementById("custDetailList")?._custState;
+  return st ? st.customers.length : 0;
+}
 
-      openCustDetail(customer);
-    });
+// hapus 1 customer dari tampilan + state; return sisa jumlah customer
+function custRemoveCard(id) {
+  const list = document.getElementById("custDetailList");
+  const st = list?._custState;
+  const cardEl = list?.querySelector(`.cust-card[data-id="${CSS.escape(String(id))}"]`);
+  cardEl?.remove();
+  if (!st) return 0;
+  const removeFrom = arr => {
+    const i = arr.findIndex(c => c.id === id);
+    if (i > -1) arr.splice(i, 1);
+  };
+  removeFrom(st.customers);
+  if (st.source !== st.customers) removeFrom(st.source);
+  if (cardEl && st.rendered > 0) st.rendered--;
+  // kalau kartu di layar habis tapi masih ada sisa → lanjut tampilkan
+  if (list && !list.querySelector(".cust-card") && st.rendered < st.source.length) custRenderMore(list);
+  return st.customers.length;
+}
+
+function custRenderReset(list) {
+  const st = custGetState(list);
+  st.io?.disconnect(); st.io = null;
+  st.rendered = 0;
+  list.innerHTML = "";
+  if (!st.source.length) {
+    if (st.query) list.innerHTML = `<div class="dh-ringkasan-empty">Tidak ditemukan</div>`;
+    return;
+  }
+  custRenderMore(list);
+}
+
+function custRenderMore(list) {
+  const st = list._custState;
+  if (!st) return;
+  st.io?.disconnect(); st.io = null;
+  list.querySelector(".cust-load-more")?.remove();
+
+  const next = st.source.slice(st.rendered, st.rendered + CUST_PAGE_SIZE);
+  if (!next.length) return;
+
+  const tmp = document.createElement("div");
+  tmp.innerHTML = next.map(custCardHTML).join("");
+  const frag = document.createDocumentFragment();
+  Array.from(tmp.children).forEach((card, i) => {
+    initRollingDrag(card, next[i]);   // drag rolling: hanya aktif saat mode rolling
+    frag.appendChild(card);
   });
+  list.appendChild(frag);
+  st.rendered += next.length;
 
-  // klik area kosong (bukan card) — batalin active + tutup popup pin yang lagi kebuka
-  list.addEventListener("click", e => {
-    if (e.target.closest(".cust-card")) return;
-    list.querySelectorAll(".cust-card").forEach(c => c.classList.remove("active"));
-    if (document.getElementById("mapRollingWrap")) {
-      window.rollingMap?.closePopup();
+  if (st.rendered < st.source.length) {
+    const more = document.createElement("div");
+    more.className = "cust-load-more";
+    more.textContent = `Tampilkan lebih banyak (${st.source.length - st.rendered})`;
+    list.appendChild(more);
+    if ("IntersectionObserver" in window) {
+      st.io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) custRenderMore(list);
+      }, { rootMargin: "400px" });
+      st.io.observe(more);
     }
-  });
-  // init rolling drag — hanya saat mode rolling aktif
-  list.querySelectorAll(".cust-card").forEach(card => {
-    const id       = card.dataset.id;
-    const customer = customers.find(c => c.id === id);
-    if (customer) initRollingDrag(card, customer);
-  });
-  list.querySelectorAll(".cust-card-del-btn").forEach(btn => {
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      const id       = btn.dataset.id;
-      const customer = customers.find(c => c.id === id);
-      if (!customer) return;
-      konfirmasiNonAktif(customer, customers);
+  }
+}
+
+// Helper paginasi generik untuk list customer lain (history, non-aktif).
+// htmlFn(c) → string HTML 1 kartu; bindCards(cardEls) → pasang listener kartu yg BARU ditambah.
+function custPagedList(container, data, htmlFn, bindCards) {
+  container._pgIo?.disconnect();
+  container._pgIo = null;
+  container.innerHTML = "";
+  let rendered = 0;
+  const more = () => {
+    container._pgIo?.disconnect();
+    container._pgIo = null;
+    container.querySelector(":scope > .cust-load-more")?.remove();
+    const next = data.slice(rendered, rendered + CUST_PAGE_SIZE);
+    if (!next.length) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = next.map(htmlFn).join("");
+    const cards = Array.from(tmp.children);
+    const frag = document.createDocumentFragment();
+    cards.forEach(c => frag.appendChild(c));
+    container.appendChild(frag);
+    rendered += next.length;
+    bindCards(cards);
+    if (rendered < data.length) {
+      const btn = document.createElement("div");
+      btn.className = "cust-load-more";
+      btn.textContent = `Tampilkan lebih banyak (${data.length - rendered})`;
+      btn.addEventListener("click", more);
+      container.appendChild(btn);
+      if ("IntersectionObserver" in window) {
+        container._pgIo = new IntersectionObserver(en => {
+          if (en.some(e => e.isIntersecting)) more();
+        }, { rootMargin: "400px" });
+        container._pgIo.observe(btn);
+      }
+    }
+  };
+  more();
+}
+
+// Mode pilih (edit) list non-aktif: toggle tampilan di tempat, TANPA render ulang list
+// (render ulang akan melempar scroll ke atas karena list dipaginasi).
+function custBindEditToggle(cards, selectedIds, onChange) {
+  cards.forEach(cardEl => {
+    cardEl.addEventListener("click", e => {
+      const isInput = e.target.tagName === "INPUT";
+      if (!isInput && e.target.closest("label")) e.preventDefault(); // cegah klik ganda label→input
+      const id = cardEl.dataset.id;
+      const on = !selectedIds.has(id);
+      if (on) selectedIds.add(id); else selectedIds.delete(id);
+      cardEl.classList.toggle("active", on);
+      const chk = cardEl.querySelector(".cust-nonaktif-checkbox");
+      if (chk) chk.checked = on;
+      onChange?.();
     });
   });
-  list.querySelectorAll(".cust-card-map-btn").forEach(btn => {
-    btn.addEventListener("click", e => {
+}
+
+// 1 listener untuk semua kartu (event delegation) — dipasang sekali per list
+function custBindDelegation(list) {
+  if (list._custBound) return;
+  list._custBound = true;
+  list.addEventListener("click", e => {
+    const st = list._custState;
+    if (!st) return;
+    const customers = st.customers;
+
+    if (e.target.closest(".cust-load-more")) { custRenderMore(list); return; }
+
+    const mapBtn = e.target.closest(".cust-card-map-btn");
+    if (mapBtn) {
       e.stopPropagation();
-      const id       = btn.dataset.id;
-      const customer = customers.find(c => c.id === id);
+      const customer = customers.find(c => c.id === mapBtn.dataset.id);
       if (!customer) return;
       const lat = customer.lokasiCustomer?.latitude || customer.lokasiCustomer?._lat;
       const lng = customer.lokasiCustomer?.longitude || customer.lokasiCustomer?._long;
       if (!lat || !lng) return;
       window.openPetaGlobal({ id: customer.id, lat, lng });
-    });
+      return;
+    }
+
+    const delBtn = e.target.closest(".cust-card-del-btn");
+    if (delBtn) {
+      e.stopPropagation();
+      const customer = customers.find(c => c.id === delBtn.dataset.id);
+      if (!customer) return;
+      konfirmasiNonAktif(customer, customers);
+      return;
+    }
+
+    const card = e.target.closest(".cust-card");
+    if (!card) {
+      // klik area kosong — batalin active + tutup popup pin yang lagi kebuka
+      list.querySelectorAll(".cust-card.active").forEach(c => c.classList.remove("active"));
+      if (document.getElementById("mapRollingWrap")) window.rollingMap?.closePopup();
+      return;
+    }
+
+    list.querySelectorAll(".cust-card.active").forEach(c => c.classList.remove("active"));
+    card.classList.add("active");
+    const customer = customers.find(c => c.id === card.dataset.id);
+    if (!customer) return;
+
+    const mapWrap = document.getElementById("mapRollingWrap");
+    if (mapWrap) {
+      // mode rolling aktif — jangan buka detail, cukup aktifkan popup pin-nya (tanpa pan/zoom)
+      if (window.innerWidth <= 768) {
+        document.getElementById("custRightPanel")?.classList.add("show");
+        const backBtn = document.getElementById("topbarBackBtn");
+        if (backBtn) backBtn.style.display = "flex";
+        setTimeout(() => window.rollingMap?.invalidateSize(), 150);
+      }
+      const marker = (window._rollingAllMarkers || []).find(m => m._petaId === card.dataset.id);
+      if (marker) marker.openPopup();
+      return;
+    }
+    openCustDetail(customer);
   });
+}
+
+function renderCustCards(customers = []) {
+  const list = document.getElementById("custDetailList");
+  if (!list) return;
+  const st = custGetState(list);
+  st.customers = customers;
+  const q = (document.getElementById("custSearchInput")?.value || "").trim().toLowerCase();
+  st.query = q;
+  st.source = q ? customers.filter(c => custNamaOf(c).toLowerCase().includes(q)) : customers;
+  window._custCurrentList = customers;
+  custBindDelegation(list);
+  custRenderReset(list);
 }
 function filterCustListByHari(hari) {
   const cards = document.querySelectorAll("#custDetailList .cust-card");
@@ -2340,11 +2467,7 @@ async function nonAktifkanCustomer(custId, customers) {
       );
     }
     // hapus card dari list
-    const card = document.querySelector(`#custDetailList .cust-card[data-id="${custId}"]`);
-    if (card) card.remove();
-
-    // update badge hari langsung dari DOM
-    const remaining = document.querySelectorAll("#custDetailList .cust-card").length;
+    const remaining = custRemoveCard(custId);   // sisa dihitung dari data, bukan DOM (list dipaginasi)
     updateHariBadge(custActiveHari, remaining);
 
     // update badge marketing dari IDB yang sudah terupdate
@@ -2611,11 +2734,16 @@ function openCustDetail(customer) {
   }
 }
 function filterCustList(query) {
-  const cards = document.querySelectorAll("#custDetailList .cust-card");
-  cards.forEach(card => {
-    const nama = card.querySelector(".cust-card-nama")?.textContent?.toLowerCase() || "";
-    card.style.display = nama.includes(query.toLowerCase()) ? "" : "none";
-  });
+  const list = document.getElementById("custDetailList");
+  const st = list?._custState;
+  if (!st) return;
+  const q = (query || "").trim().toLowerCase();
+  if (q === st.query) return;
+  st.query = q;
+  st.source = q
+    ? st.customers.filter(c => custNamaOf(c).toLowerCase().includes(q))
+    : st.customers;
+  custRenderReset(list);
 }
 function capitalize(str) {
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -3039,7 +3167,7 @@ async function simpanCustBaru() {
 
     // update badge hari
     if (custActiveUser?.uid === d.pemilik && custActiveHari === d.hari) {
-      const remaining = document.querySelectorAll("#custDetailList .cust-card").length + 1;
+      const remaining = custCount() + 1;
       updateHariBadge(d.hari, remaining);
     }
     // update badge marketing

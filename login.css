@@ -64,6 +64,7 @@ html,body{
 
 /* BACKGROUND LOGO FLOAT */
 .bg-logo{
+  will-change:transform;
   position:absolute;
   opacity:0.1;
   pointer-events:none;

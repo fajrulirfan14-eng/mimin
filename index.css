@@ -94,7 +94,7 @@ html, body {
   color: var(--text-white); line-height: 1.2;
 }
 .sidebar-logo-sub {
-  font-size: 11px; color: rgba(255,255,255,0.6);
+  font-size: 12px; color: rgba(255,255,255,0.6);
 }
 
 /* ── NAV ── */
@@ -262,7 +262,7 @@ html, body {
   align-items: center; justify-content: center;
   gap: 3px; flex: 1;
   color: var(--text-sidebar);
-  font-size: 10px; font-weight: 500;
+  font-size: 11px; font-weight: 500;
   cursor: pointer; text-decoration: none;
   padding: 8px 4px; border-radius: 12px;
   transition: color var(--transition-fast), background var(--transition-fast);
@@ -308,7 +308,7 @@ html, body {
   align-items: center; gap: 6px;
   text-decoration: none;
   color: var(--text-sidebar);
-  font-size: 11px; font-weight: 500;
+  font-size: 12px; font-weight: 500;
   text-align: center;
 }
 .bottom-nav-more-item:active .bottom-nav-more-icon {
@@ -466,12 +466,12 @@ html, body {
   position: absolute; right: 25px;
   display: flex; align-items: center; gap: 4px;
   background: rgba(47,125,50,0.12); color: #2f7d32;
-  font-size: 11px; font-weight: 600;
+  font-size: 12px; font-weight: 600;
   padding: 3px 8px; border-radius: 20px;
   pointer-events: none; white-space: nowrap;
 }
 .amplop-card-badge-diserahkan {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 20px;
@@ -638,7 +638,7 @@ html, body {
   border-radius: 999px;
   background: rgba(47,125,50,0.12);
   color: var(--success);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
@@ -738,7 +738,7 @@ html, body {
   color: var(--text-primary);
 }
 .purchase-staff-role {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
   text-transform: capitalize;
 }
@@ -760,7 +760,7 @@ html, body {
   to { transform: rotate(360deg); }
 }
 .purchase-readonly-badge {
-  font-size: 10px; font-weight: 700; color: var(--text-muted);
+  font-size: 11px; font-weight: 700; color: var(--text-muted);
   background: var(--bg-hover); border: 1px solid var(--border-card);
   padding: 2px 8px; border-radius: 999px; margin-left: 6px;
   text-transform: uppercase; letter-spacing: .03em;
@@ -848,7 +848,7 @@ html, body {
 }
 .page-password-input:focus { border-color: var(--brand-primary); }
 .page-password-error {
-  display: none; font-size: 11px; color: #dc2626; margin-top: 6px;
+  display: none; font-size: 12px; color: #dc2626; margin-top: 6px;
 }
 .page-password-actions { display: flex; gap: 10px; width: 100%; margin-top: 14px; }
 .page-password-cancel, .page-password-submit {

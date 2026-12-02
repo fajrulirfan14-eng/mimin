@@ -1001,7 +1001,12 @@ function renderAssetsHistoryView() {
     }
     bodyEl.innerHTML = `<div class="assets-history-chart-wrap"><canvas id="assetsHistoryChart"></canvas></div>`;
     const canvas = document.getElementById("assetsHistoryChart");
-    if (!canvas || !window.Chart) return;
+    if (!canvas) return;
+    if (!window.Chart) {
+      // PERF: Chart.js dimuat lazy, baru saat grafik dibutuhkan
+      window.loadChartJs().then(() => renderAssetsHistoryView()).catch(() => {});
+      return;
+    }
 
     assetsHistoryChartInstance = new Chart(canvas, {
       type: "line",

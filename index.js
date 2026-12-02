@@ -211,6 +211,16 @@ function initApp() {
 /* ── SEMBUNYIKAN BOTTOM NAV OTOMATIS SAAT PANEL TENGAH/KANAN CUSTOMER TERBUKA (mobile) ── */
 /* ── STATE GABUNGAN: PANEL TERBUKA + ARAH SCROLL ── */
 const _navHideState = { panelOpen: false, scrolledDown: false };
+// posisi scroll terakhir PER ELEMEN (bukan 1 angka global) — biar pindah halaman/container tidak bikin delta palsu
+let _navLastY = new WeakMap();
+// Munculkan lagi bottom nav + lupakan riwayat scroll. Dipanggil saat: pindah halaman, tombol back,
+// panel customer buka/tutup, popup ditutup — supaya nav tidak "nyangkut" hidden di halaman yang tidak bisa di-scroll.
+function resetBottomNav() {
+  _navHideState.scrolledDown = false;
+  _navLastY = new WeakMap();
+  updateBottomNavVisibility();
+}
+window.resetBottomNav = resetBottomNav;
 function updateBottomNavVisibility() {
   const bottomNav = document.getElementById("bottomNav");
   if (!bottomNav) return;
@@ -226,10 +236,12 @@ function initCustPanelBottomNavSync() {
 
   function syncPanelState() {
     const isMobile = window.innerWidth <= 768;
+    const wasOpen = _navHideState.panelOpen;
     _navHideState.panelOpen = isMobile && (
       middlePanel?.classList.contains("show") ||
       rightPanel?.classList.contains("show")
     );
+    if (wasOpen !== _navHideState.panelOpen) { resetBottomNav(); return; } // buka/tutup panel → reset
     updateBottomNavVisibility();
   }
 
@@ -243,20 +255,47 @@ function initCustPanelBottomNavSync() {
 
 /* ── SEMBUNYIKAN BOTTOM NAV SAAT SCROLL KE BAWAH, MUNCUL LAGI SAAT SCROLL KE ATAS ── */
 function initBottomNavScrollHide() {
-  let lastY = 0;
+  let ticking = false;
+  let pendingEl = null;
+  // PERF: passive + dibatasi 1x per frame (rAF) biar scroll di HP kentang gak patah
   document.addEventListener("scroll", e => {
-    const el = e.target;
-    const y  = (el === document ? window.scrollY : el.scrollTop) || 0;
-    const delta = y - lastY;
-    if (Math.abs(delta) < 6) return; // threshold kecil biar gak flicker tiap 1px
-    if (delta > 0 && y > 40) {
-      _navHideState.scrolledDown = true;
-    } else if (delta < 0) {
-      _navHideState.scrolledDown = false;
+    pendingEl = e.target;
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const el = pendingEl;
+      if (!el) return;
+      const scroller = el === document ? document.documentElement : el;
+      const y = (el === document ? window.scrollY : el.scrollTop) || 0;
+
+      // halaman pendek / tidak benar-benar bisa di-scroll → nav jangan disembunyikan
+      if (scroller.scrollHeight - scroller.clientHeight < 80) {
+        if (_navHideState.scrolledDown) { _navHideState.scrolledDown = false; updateBottomNavVisibility(); }
+        return;
+      }
+
+      const prev = _navLastY.get(el);
+      if (prev === undefined) { _navLastY.set(el, y); return; } // event pertama elemen ini → cuma catat posisi
+      const delta = y - prev;
+      if (Math.abs(delta) < 6) return; // threshold kecil biar gak flicker tiap 1px
+      _navLastY.set(el, y);
+      if (delta > 0 && y > 40) {
+        _navHideState.scrolledDown = true;
+      } else if (delta < 0) {
+        _navHideState.scrolledDown = false;
+      }
+      updateBottomNavVisibility();
+    });
+  }, { capture: true, passive: true }); // capture:true — kedeteksi scroll di elemen manapun
+
+  // tombol back / close / klik backdrop di halaman manapun → nav muncul lagi
+  document.addEventListener("click", e => {
+    if (!_navHideState.scrolledDown) return;
+    if (e.target.closest('[class*="back"], [id*="Back"], [class*="close"], [id*="Close"]')) {
+      requestAnimationFrame(() => requestAnimationFrame(resetBottomNav));
     }
-    lastY = y;
-    updateBottomNavVisibility();
-  }, true); // capture:true — biar kedeteksi scroll di elemen manapun, bukan cuma window
+  }, true);
 }
 window.showView = function(viewName) {
   if (!document.getElementById(`view-${viewName}`)) viewName = "home";
@@ -267,6 +306,8 @@ window.showView = function(viewName) {
   }
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById(`view-${viewName}`)?.classList.add("active");
+  resetBottomNav();                 // pindah halaman → nav selalu muncul lagi
+  window.onViewChanged?.(viewName);
   const tambahBtn = document.getElementById("topbarTambahCustomer");
   const purchaseBtn = document.getElementById("topbarPurchase");
   if (purchaseBtn) purchaseBtn.style.display = viewName === "customer" ? "none" : "flex";
@@ -717,6 +758,7 @@ function setTopbarAvatar() {
   };
 
   window.addEventListener("popstate", () => {
+    resetBottomNav();   // tombol back HP → nav muncul lagi
     // 1. Cek popup/overlay yang terbuka — tutup dulu
     const popups = [
       // amplop konfirmasi

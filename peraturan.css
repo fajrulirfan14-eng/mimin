@@ -145,7 +145,7 @@
   color: #fff;
 }
 .pp-hero-stat-label {
-  font-size: 11px;
+  font-size: 12px;
   color: rgba(255,255,255,0.65);
   margin-top: 2px;
 }
@@ -157,7 +157,7 @@
 
 /* ─── SECTION LABEL ──────────────────────── */
 .pp-section-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -231,7 +231,7 @@
   border-radius: 12px;
   background: var(--bg-hover);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -250,7 +250,7 @@
   min-width: 0;
 }
 .pp-bab-label {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--accent);
   text-transform: uppercase;
@@ -266,7 +266,7 @@
   text-overflow: ellipsis;
 }
 .pp-bab-meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-secondary);
   margin-top: 2px;
 }
@@ -326,7 +326,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border-color);
   color: var(--accent);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -341,7 +341,7 @@
 
 .pp-pasal-info { flex: 1; min-width: 0; }
 .pp-pasal-label {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--accent);
   font-weight: 600;
   text-transform: uppercase;
@@ -526,7 +526,7 @@
   border-radius: 10px;
   background: var(--bg-hover);
   color: var(--accent);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   display: flex;
   align-items: center;

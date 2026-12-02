@@ -28,7 +28,7 @@ const db = getFirestore(app);
 
 
 // BACKGROUND FLOAT LOGO
-const logoCount = 20;
+const logoCount = window.__lite ? 5 : 12; // PERF: lebih sedikit logo = lebih ringan
 
 for(let i = 0; i < logoCount; i++){
 
