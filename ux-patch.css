@@ -165,3 +165,28 @@ input, textarea, select, td, th, pre, code, .selectable {
 @media (max-height: 480px) and (orientation: landscape) {
   .cust-edit-photo, .cust-add-photo { max-width: 200px; }
 }
+
+/* ── 9. HEADER HALAMAN DETAIL (judul panjang + filter + tombol back) ── */
+/* tombol back di header gradasi cokelat: dulu cokelat-pudar di atas cokelat (nyaris tak terlihat) */
+[class$="-detail-header"] [class*="-detail-back-btn"] {
+  background: rgba(255, 255, 255, .18); color: #fff;
+}
+[class$="-detail-header"] [class*="-detail-back-btn"]:active { background: rgba(255, 255, 255, .32); }
+@media (pointer: coarse) {
+  [class*="-detail-back-btn"] { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 560px) {
+  /* baris 1: back + judul (boleh 2-3 baris) · baris 2: filter bulan/tahun/reload selebar layar */
+  [class$="-detail-header-top"] { flex-wrap: wrap; row-gap: 10px; }
+  [class$="-detail-header-top"] > [class*="-detail-info"],
+  [class$="-detail-header-top"] > .cust-detail-title { flex: 1 1 120px; min-width: 0; }
+  [class$="-detail-header-top"] [class*="-detail-nama"],
+  [class$="-detail-header-top"] .cust-detail-title {
+    white-space: normal; overflow: visible; text-overflow: clip;
+    overflow-wrap: anywhere; line-height: 1.3;
+  }
+  [class$="-detail-header-top"] > .rekap-dist-filter-wrap { flex: 1 1 100%; margin-left: 0; }
+  .rekap-dist-filter-wrap > .rekap-dist-filter-btn { flex: 1 1 auto; justify-content: center; min-width: 0; }
+  .rekap-dist-filter-wrap > .rekap-dist-filter-btn[title="Reload"] { flex: 0 0 auto; }
+  [class$="-detail-header-top"] > [class*="date-input"] { flex: 1 1 auto; min-width: 0; }
+}
