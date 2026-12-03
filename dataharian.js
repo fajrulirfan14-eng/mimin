@@ -1166,9 +1166,13 @@ function buildPeriodPopup() {
   });
 }
 
+// token render tabel: render lama otomatis batal kalau user ganti bulan/filter di tengah proses
+let _tabelRenderToken = 0;
+
 async function renderTabelLaporan() {
   const scroll   = document.getElementById("dhTabelScroll");
   if (!scroll) return;
+  const myToken = ++_tabelRenderToken;
 
   scroll.innerHTML = `<div class="dh-ringkasan-empty">Memuat...</div>`;
 
@@ -1215,6 +1219,8 @@ async function renderTabelLaporan() {
     } catch { dataMap[tDoc] = null; }
   }));
 
+  if (myToken !== _tabelRenderToken) return;   // ada render yang lebih baru → hentikan yang ini
+
   // filter tunggakan
   if (tabelFilter === "tunggakan") {
     tanggalList = tanggalList.filter(({ tDoc }) => {
@@ -1242,7 +1248,7 @@ async function renderTabelLaporan() {
   const th2 = `<tr>${COLS.map(c => [...V.map(v => `<th>${v}</th>`), `<th style="background:var(--bg-card)!important">JML</th>`].join("")).join("")}</tr>`;
 
   // build tbody
-  let tbodyHtml = "";
+  const blocks = [];   // 1 elemen = 1 blok tanggal (baris kurir + baris Total), ditempel bertahap
 
   for (const { tDoc, label } of tanggalList) {
     const data     = dataMap[tDoc];
@@ -1314,7 +1320,7 @@ async function renderTabelLaporan() {
       <td class="dh-rekap-td-sum">—</td>
     </tr>`;
 
-    tbodyHtml += kurirRows + sumRow;
+    blocks.push(kurirRows + sumRow);
   }
 
   // hitung grand total semua tanggal
@@ -1360,11 +1366,33 @@ async function renderTabelLaporan() {
     <td class="dh-rekap-td-sum ${grandKetCls}">${grandKetHtml}</td>
   </tr>`;
 
+  // PERF: tabel dibangun BERTAHAP — header + beberapa tanggal pertama langsung tampil,
+  // sisanya ditempel per 3 tanggal saat browser senggang (tidak nge-freeze di HP kentang).
   scroll.innerHTML = `
     <table class="dh-rekap-table">
       <thead>${th1}${th2}</thead>
-      <tbody>${tbodyHtml}${grandRow}</tbody>
+      <tbody></tbody>
     </table>`;
+  const tbody = scroll.querySelector("tbody");
+  let idx = 0;
+  const appendBlocks = n => {
+    const end = Math.min(idx + n, blocks.length);
+    if (idx < end) tbody.insertAdjacentHTML("beforeend", blocks.slice(idx, end).join(""));
+    idx = end;
+  };
+  const schedule = fn => window.requestIdleCallback
+    ? requestIdleCallback(fn, { timeout: 150 })
+    : setTimeout(fn, 16);
+  const finish = () => tbody.insertAdjacentHTML("beforeend", grandRow);
+
+  appendBlocks(3);                         // tampil langsung
+  if (idx >= blocks.length) { finish(); return; }
+  const step = () => {
+    if (myToken !== _tabelRenderToken || !tbody.isConnected) return;   // dibatalkan / tabel sudah diganti
+    appendBlocks(3);
+    if (idx < blocks.length) schedule(step); else finish();
+  };
+  schedule(step);
 }
 window.downloadDataHarian = async function(uidKurir, tanggal) {
   try {
